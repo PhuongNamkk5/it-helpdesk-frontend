@@ -15,7 +15,7 @@ npm run dev
 
 Nếu đã mở thư mục repo, chỉ cần chạy hai lệnh npm. Trên Windows có thể dùng npm.cmd nếu PowerShell chặn npm.ps1. Nhấn Ctrl+C để dừng.
 
-Mở [trang trạng thái](http://127.0.0.1:5173). Vite chuyển tiếp yêu cầu /api sang http://127.0.0.1:3000. Nếu API chưa chạy, giao diện báo không thể kết nối. Khởi động backend rồi bấm **Kiểm tra lại** để thấy **Đã kết nối**.
+Mở [trang đăng nhập](http://127.0.0.1:5173). Cấu hình và seed tài khoản quản trị theo README backend trước. Đăng nhập bằng ADMIN_EMAIL và mật khẩu ban đầu đã đặt. Admin có thể tạo, tìm, chỉnh sửa, phân quyền và khóa tài khoản. Mọi người dùng đều có thể sửa họ tên, đổi mật khẩu và đăng xuất. Vite chuyển tiếp /api sang 127.0.0.1:3000.
 
 ## Kiểm tra bản build
 
