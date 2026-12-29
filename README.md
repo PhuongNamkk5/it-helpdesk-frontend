@@ -22,3 +22,7 @@ Mở [trang đăng nhập](http://127.0.0.1:5173). Cấu hình và seed tài kho
 Chạy `npm run build` để kiểm tra kiểu và tạo thư mục dist. Dùng `npm run preview` để xem bản build. Khi triển khai trên máy chủ riêng, cấu hình reverse proxy cho /api tới backend.
 
 Tách từ [bản Sprint 1](https://github.com/PhuongNamkk5/it-helpdesk/commit/4660708).
+
+## FR-03 · Danh mục
+
+Sau khi cập nhật migration backend, đăng nhập bằng tài khoản Admin và chọn **Danh mục**. Chọn Phòng ban, Loại sự cố hoặc Mức ưu tiên để thêm, sửa, ngừng sử dụng hoặc kích hoạt lại. Nút Xóa chỉ xuất hiện nếu chưa có tài khoản hoặc ticket tham chiếu. Khi sửa tài khoản có phòng ban đã ngừng, bạn có thể giữ nguyên phòng ban cũ.

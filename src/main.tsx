@@ -1,3 +1,4 @@
+import { Catalogs } from './Catalogs'
 import { useEffect, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
@@ -129,6 +130,8 @@ function App() {
           ...values,
           departmentId: Number(values.departmentId),
         }
+        if (edit && edit.departmentId === body.departmentId)
+          delete body.departmentId
         if (edit && edit.role === body.role) delete body.role
         if (!edit) body.isActive = true
         const user = await api(
@@ -220,7 +223,9 @@ function App() {
         {Object.entries({
           profile: 'Hồ sơ',
           password: 'Đổi mật khẩu',
-          ...(me.role === 'ADMIN' ? { users: 'Tài khoản' } : {}),
+          ...(me.role === 'ADMIN'
+            ? { users: 'Tài khoản', catalogs: 'Danh mục' }
+            : {}),
         }).map(([id, label]) => (
           <button
             key={id}
@@ -231,6 +236,7 @@ function App() {
           </button>
         ))}
       </nav>
+      {page === 'catalogs' && me.role === 'ADMIN' && <Catalogs api={api} />}
       {notice}
       {page === 'profile' && (
         <form onSubmit={submit}>
@@ -424,6 +430,14 @@ function App() {
               defaultValue={edit?.departmentId}
               required
             >
+              {edit &&
+                !directory.departments.some(
+                  (d) => d.id === edit.departmentId,
+                ) && (
+                  <option value={edit.departmentId}>
+                    {edit.department.name} (đã ngừng)
+                  </option>
+                )}
               {directory.departments.map((d) => (
                 <option value={d.id} key={d.id}>
                   {d.name}
