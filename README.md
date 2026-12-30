@@ -26,3 +26,7 @@ Tách từ [bản Sprint 1](https://github.com/PhuongNamkk5/it-helpdesk/commit/4
 ## FR-03 · Danh mục
 
 Sau khi cập nhật migration backend, đăng nhập bằng tài khoản Admin và chọn **Danh mục**. Chọn Phòng ban, Loại sự cố hoặc Mức ưu tiên để thêm, sửa, ngừng sử dụng hoặc kích hoạt lại. Nút Xóa chỉ xuất hiện nếu chưa có tài khoản hoặc ticket tham chiếu. Khi sửa tài khoản có phòng ban đã ngừng, bạn có thể giữ nguyên phòng ban cũ.
+
+## FR-04 · Yêu cầu của tôi
+
+Đăng nhập và chọn **Yêu cầu của tôi** → **+ Tạo yêu cầu**. Điền tiêu đề, loại sự cố, mức ưu tiên và mô tả. Nếu danh mục trống, Admin cần thêm loại sự cố và kích hoạt mức ưu tiên. Bạn có thể sửa hoặc hủy yêu cầu của mình khi còn ở trạng thái Mới tạo. Yêu cầu đã hủy vẫn hiển thị để đối chiếu.

@@ -1,3 +1,4 @@
+import { Tickets } from './Tickets'
 import { Catalogs } from './Catalogs'
 import { useEffect, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -221,6 +222,7 @@ function App() {
       </header>
       <nav>
         {Object.entries({
+          tickets: 'Yêu cầu của tôi',
           profile: 'Hồ sơ',
           password: 'Đổi mật khẩu',
           ...(me.role === 'ADMIN'
@@ -236,6 +238,7 @@ function App() {
           </button>
         ))}
       </nav>
+      {page === 'tickets' && <Tickets api={api} />}
       {page === 'catalogs' && me.role === 'ADMIN' && <Catalogs api={api} />}
       {notice}
       {page === 'profile' && (
