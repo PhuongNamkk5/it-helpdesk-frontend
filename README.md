@@ -30,3 +30,7 @@ Sau khi cập nhật migration backend, đăng nhập bằng tài khoản Admin 
 ## FR-04 · Yêu cầu của tôi
 
 Đăng nhập và chọn **Yêu cầu của tôi** → **+ Tạo yêu cầu**. Điền tiêu đề, loại sự cố, mức ưu tiên và mô tả. Nếu danh mục trống, Admin cần thêm loại sự cố và kích hoạt mức ưu tiên. Bạn có thể sửa hoặc hủy yêu cầu của mình khi còn ở trạng thái Mới tạo. Yêu cầu đã hủy vẫn hiển thị để đối chiếu.
+
+## FR-05 · Tra cứu ticket
+
+Mở **Yêu cầu của tôi**, nhập mã ticket hoặc từ khóa, chọn bộ lọc và bấm **Tìm kiếm**. Có thể sắp xếp theo ngày tạo, cập nhật gần nhất hoặc SLA ngắn nhất. Dùng **Trước** và **Sau** để chuyển trang. **Đặt lại** quay về danh sách cá nhân mặc định. Admin và IT Support chọn **Phạm vi → Toàn bộ hàng đợi** rồi bấm **Tìm kiếm** để xem các yêu cầu của nhóm. Chỉ chủ ticket có thể sửa hoặc hủy khi ticket còn mở.

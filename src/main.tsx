@@ -238,7 +238,7 @@ function App() {
           </button>
         ))}
       </nav>
-      {page === 'tickets' && <Tickets api={api} />}
+      {page === 'tickets' && <Tickets api={api} me={me} />}
       {page === 'catalogs' && me.role === 'ADMIN' && <Catalogs api={api} />}
       {notice}
       {page === 'profile' && (

@@ -10,6 +10,8 @@ type Ticket = {
   version: number
   category: Choice
   priority: Choice
+  createdById: number
+  creatorName: string
   createdAt: string
 }
 type Api = (path: string, method?: string, body?: object) => Promise<any>
@@ -54,8 +56,43 @@ function picker(
     </label>
   )
 }
-export function Tickets({ api }: { api: Api }) {
-  const [rows, setRows] = useState<Ticket[]>()
+const defaults = {
+  scope: 'mine',
+  q: '',
+  categoryId: '',
+  priorityId: '',
+  status: '',
+  sort: 'newest',
+  size: '10',
+}
+type Filters = typeof defaults
+type Results = {
+  items: Ticket[]
+  page: number
+  pages: number
+  total: number
+  size: number
+}
+export function Tickets({
+  api,
+  me,
+}: {
+  api: Api
+  me: { id: number; role: string }
+}) {
+  const staff = me.role !== 'EMPLOYEE'
+  const [result, setResult] = useState<Results>()
+  const rows = result?.items
+  const [filters, setFilters] = useState(defaults)
+  const [draft, setDraft] = useState(defaults)
+  const [choices, setChoices] = useState<Choice[][]>([[], []])
+  function field(key: keyof Filters) {
+    return {
+      value: draft[key],
+      onChange: (e: { target: { value: string } }) =>
+        setDraft({ ...draft, [key]: e.target.value }),
+    }
+  }
   const [categories, setCategories] = useState<Choice[]>([])
   const [priorities, setPriorities] = useState<Choice[]>([])
   const [edit, setEdit] = useState<Ticket | null>()
@@ -72,9 +109,29 @@ export function Tickets({ api }: { api: Api }) {
       setBusy(false)
     }
   }
-  const load = async () => setRows(await api('/tickets/mine'))
+  async function load(next = filters, page = result?.page ?? 1) {
+    const params = new URLSearchParams({ page: String(page) })
+    for (const [key, value] of Object.entries(next))
+      if (value) params.set(key, value)
+    const data = await api('/tickets?' + params)
+    setResult(data)
+    setFilters(next)
+    setDraft(next)
+  }
+  function search(next: Filters, page = 1) {
+    void run(() => load(next, page))
+  }
+
   useEffect(() => {
-    void run(load)
+    void run(async () => {
+      await load()
+      setChoices(
+        await Promise.all([
+          api('/catalogs/categories'),
+          api('/catalogs/priorities'),
+        ]),
+      )
+    })
   }, [])
   function open(t: Ticket | null) {
     void run(async () => {
@@ -102,12 +159,8 @@ export function Tickets({ api }: { api: Api }) {
           version: edit?.version,
         },
       )
-      setRows((old) =>
-        edit
-          ? old?.map((r) => (r.id === saved.id ? saved : r))
-          : [saved, ...(old ?? [])],
-      )
       setEdit(undefined)
+      await load(edit ? filters : defaults, edit ? result?.page : 1)
       setNote((edit ? 'Đã cập nhật ' : 'Đã gửi ') + saved.code)
     })
   }
@@ -117,7 +170,7 @@ export function Tickets({ api }: { api: Api }) {
       const saved = await api('/tickets/' + t.id + '/cancel', 'POST', {
         version: t.version,
       })
-      setRows((old) => old?.map((r) => (r.id === saved.id ? saved : r)))
+      await load()
       setNote('Đã hủy ' + saved.code)
     })
   }
@@ -183,7 +236,9 @@ export function Tickets({ api }: { api: Api }) {
       ) : (
         <>
           <div className="tools">
-            <h2>Yêu cầu của tôi</h2>
+            <h2>
+              {filters.scope === 'mine' ? 'Yêu cầu của tôi' : 'Hàng đợi hỗ trợ'}
+            </h2>
             <button
               className="light"
               disabled={busy}
@@ -195,8 +250,118 @@ export function Tickets({ api }: { api: Api }) {
               + Tạo yêu cầu
             </button>
           </div>
+          <form
+            className="lookup"
+            onSubmit={(e) => {
+              e.preventDefault()
+              search(draft)
+            }}
+          >
+            <fieldset disabled={busy}>
+              <label className="keyword">
+                Từ khóa
+                <input
+                  type="search"
+                  maxLength={150}
+                  placeholder="Mã, tiêu đề hoặc mô tả"
+                  {...field('q')}
+                />
+              </label>
+              {staff && (
+                <label>
+                  Phạm vi
+                  <select {...field('scope')}>
+                    <option value="mine">Của tôi</option>
+                    <option value="all">Toàn bộ hàng đợi</option>
+                  </select>
+                </label>
+              )}
+              <label>
+                Trạng thái
+                <select {...field('status')}>
+                  <option value="">Tất cả</option>
+                  {Object.entries(labels).map(([k, v]) => (
+                    <option value={k} key={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {(['categoryId', 'priorityId'] as const).map((k, i) => (
+                <label key={k}>
+                  {i ? 'Mức ưu tiên' : 'Loại sự cố'}
+                  <select {...field(k)}>
+                    <option value="">Tất cả</option>
+                    {choices[i].map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+              <label>
+                Sắp xếp
+                <select {...field('sort')}>
+                  <option value="newest">Mới nhất</option>
+                  <option value="oldest">Cũ nhất</option>
+                  <option value="updated">Vừa cập nhật</option>
+                  <option value="priority">Ưu tiên cao trước</option>
+                </select>
+              </label>
+              <label>
+                Số dòng
+                <select {...field('size')}>
+                  {[5, 10, 20, 50].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="tools">
+                <button>Tìm kiếm</button>
+                <button
+                  type="button"
+                  className="light"
+                  onClick={() => search(defaults)}
+                >
+                  Đặt lại
+                </button>
+              </div>
+            </fieldset>
+          </form>
+          {result && (
+            <div className="tools pager">
+              <strong>
+                {result.total
+                  ? (result.page - 1) * result.size +
+                    1 +
+                    '–' +
+                    Math.min(result.page * result.size, result.total) +
+                    ' / '
+                  : ''}
+                {result.total} yêu cầu
+              </strong>
+              <button
+                className="light"
+                disabled={busy || result.page <= 1}
+                onClick={() => search(filters, result.page - 1)}
+              >
+                Trước
+              </button>
+              <span>
+                Trang {result.page} / {result.pages}
+              </span>
+              <button
+                className="light"
+                disabled={busy || result.page >= result.pages}
+                onClick={() => search(filters, result.page + 1)}
+              >
+                Sau
+              </button>
+            </div>
+          )}
           {rows?.length === 0 && (
-            <p className="empty">Bạn chưa gửi yêu cầu hỗ trợ nào.</p>
+            <p className="empty">Không tìm thấy yêu cầu phù hợp.</p>
           )}
           {rows?.map((t) => (
             <article key={t.id}>
@@ -211,10 +376,11 @@ export function Tickets({ api }: { api: Api }) {
               </div>
               <h3>{t.title}</h3>
               <small>
+                {filters.scope === 'all' && t.creatorName + ' · '}
                 {t.category.name} · Ưu tiên {t.priority.name}
               </small>
               <p>{t.description}</p>
-              {t.status === 'OPEN' && (
+              {t.createdById === me.id && t.status === 'OPEN' && (
                 <div className="tools">
                   <button disabled={busy} onClick={() => open(t)}>
                     Sửa

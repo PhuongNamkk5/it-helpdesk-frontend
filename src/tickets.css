@@ -42,3 +42,40 @@
 .requests article .tools small {
   margin-left: auto;
 }
+
+.requests .lookup {
+  max-width: none;
+  margin: 22px 0;
+  background: #f4f8fa;
+  padding: 16px;
+  border-radius: 14px;
+}
+.lookup fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  gap: 14px;
+  align-items: end;
+  min-width: 0;
+}
+.lookup label {
+  min-width: 0;
+}
+.lookup select,
+.lookup input {
+  background: white;
+  height: 46px;
+}
+.lookup .tools {
+  gap: 6px;
+}
+.lookup button {
+  padding: 11px 12px;
+}
+.pager strong {
+  margin-right: auto;
+}
+@media (min-width: 800px) {
+  .lookup .keyword {
+    grid-column: span 2;
+  }
+}
