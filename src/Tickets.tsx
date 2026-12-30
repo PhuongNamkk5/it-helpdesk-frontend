@@ -1,7 +1,10 @@
 import './tickets.css'
 import { useEffect, useState, type FormEvent } from 'react'
 type Choice = { id: number; name: string; code?: string; isActive: boolean }
+type Tech = { id: number; fullName: string; email: string }
 type Ticket = {
+  assignedToId: number | null
+  assignedName: string | null
   id: number
   code: string
   title: string
@@ -80,6 +83,7 @@ export function Tickets({
   api: Api
   me: { id: number; role: string }
 }) {
+  const [panel, setPanel] = useState<{ ticket: Ticket; techs: Tech[] }>()
   const staff = me.role !== 'EMPLOYEE'
   const [result, setResult] = useState<Results>()
   const rows = result?.items
@@ -114,6 +118,7 @@ export function Tickets({
     for (const [key, value] of Object.entries(next))
       if (value) params.set(key, value)
     const data = await api('/tickets?' + params)
+    setPanel(undefined)
     setResult(data)
     setFilters(next)
     setDraft(next)
@@ -162,6 +167,47 @@ export function Tickets({
       setEdit(undefined)
       await load(edit ? filters : defaults, edit ? result?.page : 1)
       setNote((edit ? 'Đã cập nhật ' : 'Đã gửi ') + saved.code)
+    })
+  }
+  function choose(ticket: Ticket) {
+    void run(async () => {
+      const techs: Tech[] = await api('/tickets/technicians')
+      setPanel({
+        ticket,
+        techs: techs.filter((t) => t.id !== ticket.assignedToId),
+      })
+    })
+  }
+  function allocate(t: Ticket, tech?: Tech) {
+    if (
+      tech &&
+      !confirm(
+        t.code +
+          ' · ' +
+          (t.assignedName ?? 'Chưa phân công') +
+          ' → ' +
+          tech.fullName +
+          ' (' +
+          tech.email +
+          ')?',
+      )
+    )
+      return
+    void run(async () => {
+      try {
+        await api('/tickets/' + t.id + (tech ? '/assign' : '/claim'), 'POST', {
+          version: t.version,
+          assignedToId: tech?.id,
+        })
+      } finally {
+        setPanel(undefined)
+        await load()
+      }
+      setNote(
+        tech
+          ? 'Đã giao ' + t.code + ' cho ' + tech.fullName
+          : 'Bạn đã nhận ' + t.code,
+      )
     })
   }
   function cancel(t: Ticket) {
@@ -273,6 +319,9 @@ export function Tickets({
                   <select {...field('scope')}>
                     <option value="mine">Của tôi</option>
                     <option value="all">Toàn bộ hàng đợi</option>
+                    {me.role === 'IT_SUPPORT' && (
+                      <option value="assigned">Tôi phụ trách</option>
+                    )}
                   </select>
                 </label>
               )}
@@ -376,10 +425,71 @@ export function Tickets({
               </div>
               <h3>{t.title}</h3>
               <small>
-                {filters.scope === 'all' && t.creatorName + ' · '}
+                {filters.scope !== 'mine' && t.creatorName + ' · '}
                 {t.category.name} · Ưu tiên {t.priority.name}
               </small>
               <p>{t.description}</p>
+              <div className="assignment">
+                <span>
+                  Phụ trách ·{' '}
+                  <strong>{t.assignedName ?? 'Chưa phân công'}</strong>
+                </span>
+                {me.role === 'IT_SUPPORT' &&
+                  t.status === 'OPEN' &&
+                  !t.assignedToId && (
+                    <button disabled={busy} onClick={() => allocate(t)}>
+                      Tự nhận
+                    </button>
+                  )}
+                {me.role === 'ADMIN' &&
+                  !['CLOSED', 'CANCELLED'].includes(t.status) &&
+                  (panel?.ticket === t ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        const id = Number(
+                          new FormData(e.currentTarget).get('tech'),
+                        )
+                        const tech = panel.techs.find((x) => x.id === id)
+                        if (tech) allocate(t, tech)
+                      }}
+                    >
+                      {panel.techs.length ? (
+                        <>
+                          <select
+                            aria-label="Kỹ thuật viên"
+                            name="tech"
+                            required
+                            defaultValue=""
+                          >
+                            <option value="" disabled>
+                              Chọn kỹ thuật viên
+                            </option>
+                            {panel.techs.map((x) => (
+                              <option key={x.id} value={x.id}>
+                                {x.fullName} · {x.email}
+                              </option>
+                            ))}
+                          </select>
+                          <button disabled={busy}>Xác nhận</button>
+                        </>
+                      ) : (
+                        <span>Không có kỹ thuật viên khác đang hoạt động.</span>
+                      )}
+                      <button
+                        type="button"
+                        className="light"
+                        onClick={() => setPanel(undefined)}
+                      >
+                        Đóng
+                      </button>
+                    </form>
+                  ) : (
+                    <button disabled={busy} onClick={() => choose(t)}>
+                      {t.assignedToId ? 'Giao lại' : 'Phân công'}
+                    </button>
+                  ))}
+              </div>
               {t.createdById === me.id && t.status === 'OPEN' && (
                 <div className="tools">
                   <button disabled={busy} onClick={() => open(t)}>

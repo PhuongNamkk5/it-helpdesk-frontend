@@ -34,3 +34,7 @@ Sau khi cập nhật migration backend, đăng nhập bằng tài khoản Admin 
 ## FR-05 · Tra cứu ticket
 
 Mở **Yêu cầu của tôi**, nhập mã ticket hoặc từ khóa, chọn bộ lọc và bấm **Tìm kiếm**. Có thể sắp xếp theo ngày tạo, cập nhật gần nhất hoặc SLA ngắn nhất. Dùng **Trước** và **Sau** để chuyển trang. **Đặt lại** quay về danh sách cá nhân mặc định. Admin và IT Support chọn **Phạm vi → Toàn bộ hàng đợi** rồi bấm **Tìm kiếm** để xem các yêu cầu của nhóm. Chỉ chủ ticket có thể sửa hoặc hủy khi ticket còn mở.
+
+## FR-06 · Phân công và tự nhận
+
+Trong **Yêu cầu của tôi**, chọn **Toàn bộ hàng đợi** và bấm **Tìm kiếm**. IT Support bấm **Tự nhận** trên ticket mới, sau đó lọc **Tôi phụ trách** để xem các ticket đã nhận. Admin bấm **Phân công** hoặc **Giao lại**, chọn kỹ thuật viên và xác nhận. Nếu người khác nhận trước, trang tải lại danh sách và báo xung đột.

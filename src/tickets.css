@@ -79,3 +79,33 @@
     grid-column: span 2;
   }
 }
+
+.requests .assignment,
+.requests .assignment form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.requests .assignment {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f7fa;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.requests .assignment:not(:last-child) {
+  margin-bottom: 14px;
+}
+.requests .assignment form {
+  margin: 0;
+  flex: 1 1 420px;
+  min-width: 0;
+  background: transparent;
+}
+.requests .assignment select {
+  flex: 1 1 230px;
+  min-width: 0;
+  margin: 0;
+  background: white;
+}
